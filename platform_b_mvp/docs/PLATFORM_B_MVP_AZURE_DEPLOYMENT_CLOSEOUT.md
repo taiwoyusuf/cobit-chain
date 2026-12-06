@@ -97,4 +97,4 @@ No new MVP capabilities were added.
 
 Machine-generated Platform B results remain nonbinding assurance outputs. Applicable authority remains with accountable humans and authoritative source systems.
 
-Controlling claim policy: `../governance/CLAIM_AND_REPRODUCTION_BOUNDARY.md`
+Controlling claim policy: `../../docs/governance/CLAIM_AND_REPRODUCTION_BOUNDARY.md`
