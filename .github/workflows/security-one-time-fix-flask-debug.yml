@@ -23,16 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python - <<'PY'
-from pathlib import Path
-p=Path("app.py")
-data=p.read_text(encoding="utf-8")
-needle="app.run(debug=True)"
-count=data.count(needle)
-if count != 1:
-    raise SystemExit(f"Expected exactly one debug=True launch path, found {count}")
-p.write_text(data.replace(needle,"app.run(debug=False)"),encoding="utf-8")
-PY
+          python -c 'from pathlib import Path; p=Path("app.py"); d=p.read_text(encoding="utf-8"); n="app.run(debug=True)"; c=d.count(n); assert c==1, f"Expected exactly one debug=True launch path, found {c}"; p.write_text(d.replace(n,"app.run(debug=False)"),encoding="utf-8")'
           python -m compileall -q app.py
           if grep -n "app.run(debug=True)" app.py; then
             echo "STOP: debug=True remains."
