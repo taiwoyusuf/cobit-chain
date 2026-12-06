@@ -1,22 +1,22 @@
-﻿# Platform B MVP Release Proof Summary
+# Platform B MVP Release Evidence Summary
 
 ## Status
 
-RELEASE PROOF COMPLETE
+`REPRODUCIBLE_PACKAGE_FROZEN / LOCALLY_TESTED`
 
-## Purpose
+This document summarizes a bounded Platform B MVP evidence package for funding, PhD positioning, IP provenance, technical review, and future demonstration.
 
-This document summarizes the Platform B MVP proof package for funding, PhD positioning, IP evidence, technical validation, and future demonstration.
+It does not establish independent external reproduction, production validation, regulatory acceptance, or generalized effectiveness.
 
-Platform B v1 remains frozen. This MVP is an implementation layer only.
+Platform B v1 architecture remains frozen. This MVP is an implementation layer only.
 
 ## Platform B v1 guardrail
 
-Platform B v1 is an Operational Trust Infrastructure for AI-enabled regulated, cyber-physical, agentic, evidence-sensitive, and human-critical environments.
+Platform B v1 is an assurance-engineering research and implementation platform for AI-enabled regulated, cyber-physical, agentic, evidence-sensitive, and human-critical environments.
 
-It does not replace governance, compliance, quality systems, cybersecurity platforms, or enterprise workflow systems.
+It does not replace governance, compliance, quality systems, cybersecurity platforms, authoritative source systems, accountable human decision-makers, or enterprise workflow systems.
 
-It continuously demonstrates whether AI-enabled systems, workflows, agents, evidence, and actions remain trustworthy in operation.
+The MVP evaluates and preserves bounded evidence concerning defined assurance conditions. It does not universally establish that a system or action is trustworthy.
 
 ## Locked lifecycle
 
@@ -35,7 +35,7 @@ The MVP is limited to six capabilities:
 5. Action Admissibility Record
 6. Wearable Endpoint Simulator
 
-## Azure deployment proof
+## Azure deployment evidence
 
 The MVP was deployed to Azure Functions.
 
@@ -49,7 +49,9 @@ Key Vault: kv-pbmvp-61806
 Application Insights: appi-cobitchain-pbmvp-61806
 Log Analytics Workspace: law-cobitchain-pbmvp-61806
 
-## Proof point 1: Azure Functions scaffold
+These resource names are historical technical identifiers and do not constitute current product branding or external authority.
+
+## Evidence point 1: Azure Functions scaffold
 
 Commit:
 
@@ -66,13 +68,13 @@ This commit added the Azure Functions MVP implementation scaffold, including:
 - requirements.txt
 - local.settings.example.json
 
-## Proof point 2: Azure endpoint test pass
+## Evidence point 2: Azure endpoint local/deployment test pass
 
 Commit:
 
 d519d76 Add Platform B MVP Azure endpoint test pass
 
-The deployed MVP endpoints were tested successfully.
+The deployed MVP endpoints returned the expected bounded test results.
 
 ### Tested endpoints
 
@@ -93,28 +95,30 @@ Assurance Check ID: CHK-77008bfd6bac
 Wearable Signal ID: WRS-9705ef980361
 Trust Score ID: TS-7c17bf0709ee
 
-### Endpoint test result
+### Observed test result
 
 - Health endpoint returned status ok
 - AI use case was registered
-- Action admissibility was admitted before execution
+- Action-admissibility record was created before the represented execution step
 - Evidence was uploaded
-- Assurance check returned readiness_points 100
-- Wearable endpoint returned context_assured true
+- Assurance check returned readiness_points 100 for the supplied test input
+- Wearable simulator returned context_assured true for the supplied fixture
 - Operational trust score returned 60
 - Trust state returned partial_trust_evidence
 
-## Proof point 3: Direct Azure Storage verification
+These outputs are test-fixture results, not production or regulatory determinations.
+
+## Evidence point 3: Direct Azure Storage verification
 
 Commit:
 
 37e1c67 Add Platform B MVP direct storage verification
 
-Azure Storage was verified directly using Azure CLI.
+Azure Storage was inspected directly using Azure CLI.
 
 The storage key was retrieved for verification but was not printed.
 
-### Verified Table Storage records
+### Observed Table Storage records
 
 UseCaseRegistry:
 
@@ -146,60 +150,58 @@ TrustScores:
 - PartitionKey: UC-ded9c5f62207
 - RowKey: TS-7c17bf0709ee
 
-### Verified Blob Storage evidence
+### Observed Blob Storage evidence
 
 Container: evidence-files
 Blob: UC-ded9c5f62207/EV-632cc1636544/qa_review_note.txt
 
-Verified blob properties:
+Observed blob properties:
 
 - contentType: text/plain
 - size: 96
 - lastModified: 2026-07-04T01:34:20+00:00
 
-## MVP assurance interpretation
+## Bounded assurance interpretation
 
-The MVP demonstrates that Platform B can:
+The MVP evidence establishes only that the tested implementation can:
 
-1. Register an AI use case with context of use and lifecycle state.
-2. Record pre-execution action admissibility.
+1. Register an AI use case with supplied context of use and lifecycle state.
+2. Create a pre-execution action-admissibility record.
 3. Upload evidence to Blob Storage.
 4. Store evidence metadata in Table Storage.
-5. Record assurance checks.
+5. Record assurance-check results.
 6. Simulate context-assurance wearable signals.
-7. Calculate an operational trust score.
-8. Preserve an evidence trail across API output and direct storage verification.
+7. Calculate the implemented operational-trust score.
+8. Preserve a test evidence trail across API output and direct storage inspection.
 
 ## Research value
 
-This MVP supports the Assurance Engineering research position that trust in AI-enabled regulated environments must be demonstrated through operational evidence, not only policy, governance statements, or post-event logs.
+This MVP provides implementation evidence relevant to the Assurance Engineering research proposition that operational reliance should be supported by current, reconstructable evidence rather than policy statements or retrospective logs alone.
 
-## Funding/IP value
+The MVP does not, by itself, establish the general correctness of that proposition.
 
-This proof package shows a working implementation layer for an original Operational Trust Infrastructure concept.
+## Current maturity
 
-It provides timestamped GitHub commits, Azure deployment evidence, API execution evidence, and direct storage verification evidence.
+- `IMPLEMENTED`
+- `LOCALLY_TESTED`
+- `REPRODUCIBLE_PACKAGE_FROZEN`
 
-## Current proof-point commits
+Unless separately documented:
+
+- `EXTERNALLY_REPRODUCED = NOT_ESTABLISHED`
+- `INDEPENDENT_DOMAIN_REVIEWED = NOT_ESTABLISHED`
+- `PILOT_EVALUATED = NOT_ESTABLISHED`
+- `PRODUCTION_VALIDATED = NOT_ESTABLISHED`
+- `REGULATORY_ACCEPTANCE = NOT_ESTABLISHED`
+
+## Current evidence-point commits
 
 8ee16d1 Add Platform B MVP Azure Functions scaffold
 d519d76 Add Platform B MVP Azure endpoint test pass
 37e1c67 Add Platform B MVP direct storage verification
 
-## Current release state
-
-Platform B MVP is:
-
-- built
-- deployed
-- API-tested
-- storage-verified
-- documented
-- committed
-- pushed to GitHub
-
 ## Guardrail
 
-This release proof summary does not add lifecycle stages, modules, pillars, dashboards, or new foundational architecture.
+This evidence summary does not add lifecycle stages, modules, pillars, dashboards, or new foundational architecture.
 
-Platform B v1 remains frozen.
+Controlling claim policy: `docs/governance/CLAIM_AND_REPRODUCTION_BOUNDARY.md`
