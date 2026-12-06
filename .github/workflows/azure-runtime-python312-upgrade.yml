@@ -121,7 +121,7 @@ PY
         with:
           name: azure-python312-runtime-upgrade
           path: runtime-security/
-          retention-days: 14
+          retention-days: 10
 
       - name: Azure logout
         if: always()
