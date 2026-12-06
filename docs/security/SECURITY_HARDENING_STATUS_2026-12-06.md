@@ -43,10 +43,17 @@ The exposed SAS validity windows ended on 2026-03-28. Removal from the current b
 
 ### History
 
-- RAMAT Vision bounded history scan: PASS / zero findings.
-- Platform B bounded history scan: PENDING at this status-record cutoff.
+- RAMAT Vision bounded full-history scan: PASS / 0 findings across 2,277 reachable objects and 1,151 scanned blobs.
+- Platform B fast differential history audit: PASS as an audit execution / 20 historical-only pattern hits / 0 current-tree hits.
+- Platform B exhaustive blob history audit: PENDING at this status-record cutoff.
 
-No destructive history rewrite is authorized solely because an expired historical token exists. Any rewrite decision requires the completed history inventory and assessment of whether active/reusable credentials are present.
+Platform B fast-audit finding interpretation:
+
+- Azure SAS-signature hits: historical copies of the already identified signed Blob URLs; their validity windows ended on 2026-03-28 and they are absent from HEAD.
+- AWS/OpenAI-like token-pattern hits: old vendored Python environment/library files, not established active credentials.
+- private-key-header hits: old vendored `cryptography` / `msal` library source containing key-format signatures, not established private-key material.
+
+No destructive history rewrite is authorized solely because an expired historical token or library-signature false positive exists. Any rewrite decision requires the completed exhaustive inventory and assessment of whether active/reusable credentials are present.
 
 ## 3. RAMAT Vision
 
@@ -106,7 +113,20 @@ A governed Azure Key Vault migration workflow is installed with:
 - application health verification;
 - rollback to prior settings on failed verification.
 
-Execution of that secret-migration workflow is NOT ESTABLISHED at this cutoff.
+The secret-migration workflow was executed. Its current result is:
+
+`PHASE2_STATUS = HELD_INSUFFICIENT_AZURE_PERMISSION`
+
+The GitHub OIDC deployment identity can authenticate to Azure but is not authorized to perform `Microsoft.KeyVault/vaults/write` in `Cobitchain-RG`. The workflow therefore stopped before Key Vault creation or secret migration.
+
+At this cutoff:
+
+- no Key Vault was created by the workflow;
+- no Graph, ServiceNow, Storage, or site-password secret was moved;
+- no application secret setting was altered by Phase 2;
+- no Azure credit was consumed for Key Vault by this workflow.
+
+This is a fail-closed permission boundary, not a successful migration.
 
 ## 6. Azure MCP gateway
 
@@ -148,6 +168,7 @@ Candidate spend must follow demonstrated need:
 - FTPS disabled;
 - App Service system-assigned managed identity;
 - RAMAT current-tree and bounded-history high-signal scans;
+- Platform B fast differential Git-history scan with zero current-tree findings;
 - manual production deployment boundary;
 - threat model and Azure security target state.
 
@@ -156,7 +177,7 @@ Candidate spend must follow demonstrated need:
 - Entra human authentication;
 - strong individual user authentication replacing shared password;
 - Storage RBAC / managed-identity data access;
-- Key Vault migration completion;
+- Key Vault migration completion (current state: HELD_INSUFFICIENT_AZURE_PERMISSION);
 - private gateway/container image custody;
 - reduced public ingress;
 - GitHub branch ruleset enforcement;
