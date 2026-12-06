@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           SUB="$(az account show --query id -o tsv)"
-          LOCATION="$(az group show -n "$RG" --query location -o tsv)"
+          LOCATION="$(az webapp show -g "$RG" -n "$APP" --query location -o tsv)"
           SUFFIX="$(printf '%s' "$SUB" | sha256sum | cut -c1-8)"
           KV="kv-pb-$SUFFIX"
           echo "KV_NAME=$KV" >> "$GITHUB_ENV"
@@ -66,7 +66,16 @@ jobs:
             exit 0
           fi
 
-          az keyvault set-policy             --name "$KV"             --object-id "$PRINCIPAL"             --secret-permissions get list             --output none
+          set +e
+          az keyvault set-policy --name "$KV" --object-id "$PRINCIPAL" --secret-permissions get list --output none
+          policy_rc=$?
+          set -e
+          if [ "$policy_rc" -ne 0 ]; then
+            echo "KV_READY=false" >> "$GITHUB_ENV"
+            echo "PHASE2_STATUS=HELD_CANNOT_GRANT_APP_IDENTITY_SECRET_READ" >> "$GITHUB_ENV"
+            echo "HOLD: Key Vault exists but the deployment identity cannot grant App Service secret-read access."
+            exit 0
+          fi
 
           echo "KV_READY=true" >> "$GITHUB_ENV"
           echo "PHASE2_STATUS=KEY_VAULT_READY" >> "$GITHUB_ENV"
