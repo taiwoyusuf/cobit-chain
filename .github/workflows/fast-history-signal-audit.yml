@@ -27,4 +27,5 @@ jobs:
         with:
           name: fast-history-signal-audit
           path: fast-history-signal-audit.json
+          if-no-files-found: error
           retention-days: 14
