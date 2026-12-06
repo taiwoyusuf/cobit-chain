@@ -1,14 +1,14 @@
-﻿# Platform B1 — Advanced Assurance Preview MVP
+# Platform B1 — Advanced Assurance Preview MVP
 
 Status: STRUCTURE CREATED  
 Mode: Mock-data-first / simulator-first  
-Boundary: Platform B v1 remains validated and unchanged.
+Boundary: Platform B v1 frozen baseline remains unchanged.
 
 ## Purpose
 
-Platform B1 / MVP2 is a separate advanced assurance preview layer.
+Platform B1 / MVP2 is a separate advanced-assurance preview layer.
 
-It evaluates advanced assurance states for:
+It evaluates represented assurance states for:
 
 - evidence integrity
 - AI-GMP content review
@@ -21,19 +21,21 @@ It evaluates advanced assurance states for:
 - source-of-truth control
 - enterprise Azure assurance signals
 
-## Core Doctrine
+## Core doctrine
 
-Platform B1 thinks.
+Platform B1 evaluates.
 
-Thread D2 shows.
+Thread D2 displays.
 
-Platform B v1 remains validated.
+Platform B v1 frozen baseline remains unchanged.
 
-Thread D v1 remains validated.
+Thread D v1 frozen baseline remains unchanged.
 
 MVP3 features remain parked until explicitly opened.
 
-## Build Boundary
+No statement in this document establishes independent external validation, production validation, regulatory acceptance, or generalized effectiveness.
+
+## Build boundary
 
 Do not modify Platform B v1.
 
@@ -47,7 +49,22 @@ Do not use real PHI, real GMP production data, real company production records, 
 
 Use mock records first.
 
-## Main Planning Files
+## Maturity language
+
+Use:
+
+- `IMPLEMENTED`
+- `LOCALLY_TESTED`
+- `INTERNAL_CONTROL_REVIEWED`
+- `REPRODUCIBLE_PACKAGE_FROZEN`
+
+only when supporting artifacts exist.
+
+Do not use bare `VALIDATED`.
+
+Controlling policy: `../docs/governance/CLAIM_AND_REPRODUCTION_BOUNDARY.md`
+
+## Main planning files
 
 - `AZURE_ENTERPRISE_CAPABILITY_REGISTRY.md`
 - `MVP2_FEATURE_REGISTRY.md`
@@ -55,13 +72,13 @@ Use mock records first.
 - `MVP2_MOCK_DATA_STRATEGY.md`
 - `THREAD_D2_DISPLAY_CONTRACT.md`
 
-## Folder Purpose
+## Folder purpose
 
 | Folder | Purpose |
 |---|---|
-| `api_contracts/` | Future local/API contract drafts for MVP2 features. |
+| `api_contracts/` | Local/API contract drafts for MVP2 features. |
 | `schemas/` | Mock JSON schemas and evidence object structures. |
 | `mock_data/` | Simulated assurance records and sample cases. |
-| `evaluators/` | Future local evaluator logic for deep MVP2 features. |
+| `evaluators/` | Local evaluator logic for deep MVP2 features. |
 | `ui_contracts/` | D2/RAMAT Vision display expectations. |
-| `tests/` | Future validation and smoke-test planning. |
+| `tests/` | Verification, challenge, and smoke-test planning. |

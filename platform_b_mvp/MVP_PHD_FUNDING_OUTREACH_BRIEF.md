@@ -1,29 +1,18 @@
-﻿# Platform B MVP v0.1 PhD and Funding Outreach Brief
+# Platform B MVP v0.1 PhD and Funding Outreach Brief
 
 ## Document status
 
-NON-CONFIDENTIAL OUTREACH BRIEF
+NON-CONFIDENTIAL / BOUNDED OUTREACH BRIEF
 
 ## Purpose
 
-This brief is intended for initial discussions with academic advisors, PhD supervisors, university innovation offices, grant collaborators, research centers, and strategic partners.
+This brief is for initial discussions with academic advisors, PhD supervisors, university innovation offices, grant collaborators, research centers, and strategic partners.
 
-It summarizes Platform B MVP v0.1 at a high level without disclosing confidential invention claims, detailed architecture logic, scoring roadmap, runtime authority algorithms, or unpublished commercialization strategy.
+It summarizes Platform B MVP v0.1 at a high level without claiming external validation, production validation, regulatory acceptance, or generalized effectiveness.
 
 ## Project
 
 Platform B MVP v0.1
-
-## Evidence package
-
-Complete evidence package release:
-
-platform-b-mvp-v0.1-evidence-package
-
-Supporting releases:
-
-platform-b-mvp-v0.1-proof
-platform-b-mvp-v0.1-funding-evidence
 
 ## Research theme
 
@@ -31,27 +20,29 @@ Assurance Engineering for AI-enabled regulated, cyber-physical, agentic, evidenc
 
 ## Core problem
 
-AI governance is often documented as policy, risk classification, ethics review, model approval, or post-event audit logging.
+AI governance is often documented through policy, risk classification, ethics review, model approval, or retrospective logging.
 
-In regulated operational environments, that is not enough.
+In regulated operational environments, those mechanisms may not by themselves establish that the present basis for reliance remains supportable.
 
-Organizations need a way to continuously demonstrate whether AI-enabled systems, workflows, agents, evidence, and actions remain trustworthy during operation.
+The research question is whether current operational reliance can be made more reconstructable and challengeable through bounded evidence, changed-condition evaluation, authority checks, and explicit nonbinding states.
 
 ## Research position
 
-Trust in AI-enabled regulated environments must be demonstrated through operational evidence, not only through policy documents, governance statements, static compliance checklists, or retrospective audit logs.
+Platform B explores whether operational reliance can be supported by current, reconstructable evidence rather than policy documents or retrospective logs alone.
+
+This is a research proposition under continuing challenge, not an established universal fact.
 
 ## Platform B positioning
 
-Platform B is an Operational Trust Infrastructure.
+Platform B is an assurance-engineering research and implementation platform.
 
-It does not replace governance, compliance, quality systems, cybersecurity platforms, validation systems, or enterprise workflow systems.
+It does not replace governance, compliance, quality systems, cybersecurity platforms, validation systems, authoritative source systems, accountable human decision-makers, or enterprise workflow systems.
 
-It provides an evidence layer that helps demonstrate whether AI-enabled activity remains trustworthy in operation.
+It evaluates and preserves evidence concerning whether defined assurance conditions remain supportable under the current conditions represented to the platform.
 
 ## MVP scope
 
-The MVP demonstrates six limited capabilities:
+The MVP contains six limited capabilities:
 
 1. AI Use Case Registry
 2. Assurance Check API
@@ -60,42 +51,33 @@ The MVP demonstrates six limited capabilities:
 5. Action Admissibility Record
 6. Wearable Endpoint Simulator
 
-## What the MVP proves
+## What the current evidence establishes
 
-The MVP shows that a working cloud implementation can:
+The bounded MVP evidence shows that the tested implementation can:
 
-- register an AI use case with context of use
-- preserve a frozen lifecycle guardrail
-- record pre-execution action admissibility
+- register an AI use case with supplied context of use
+- preserve the frozen lifecycle guardrail
+- create a pre-execution action-admissibility record
 - upload evidence to Azure Blob Storage
 - store evidence metadata in Azure Table Storage
 - record assurance checks
 - simulate context-assurance wearable signals
-- calculate an operational trust score
-- verify evidence through both API execution and direct storage inspection
+- calculate the implemented operational-trust score
+- inspect evidence through both API execution and direct storage inspection
 
-## Technical proof status
+## Technical maturity
 
-Platform B MVP v0.1 has been:
+- `IMPLEMENTED`
+- `LOCALLY_TESTED`
+- `REPRODUCIBLE_PACKAGE_FROZEN`
 
-- built
-- deployed
-- API-tested
-- direct Azure Storage verified
-- documented
-- committed
-- tagged
-- released
-- indexed
+Unless separately documented:
 
-## Evidence chain
-
-8ee16d1 Add Platform B MVP Azure Functions scaffold
-d519d76 Add Platform B MVP Azure endpoint test pass
-37e1c67 Add Platform B MVP direct storage verification
-b0a3407 Add Platform B MVP release proof summary
-734580c Add Platform B MVP IP funding evidence cover note
-9c24587 Add Platform B MVP evidence package index
+- `EXTERNALLY_REPRODUCED = NOT_ESTABLISHED`
+- `INDEPENDENT_DOMAIN_REVIEWED = NOT_ESTABLISHED`
+- `PILOT_EVALUATED = NOT_ESTABLISHED`
+- `PRODUCTION_VALIDATED = NOT_ESTABLISHED`
+- `REGULATORY_ACCEPTANCE = NOT_ESTABLISHED`
 
 ## Research relevance
 
@@ -103,7 +85,7 @@ This work may support research in:
 
 - AI assurance engineering
 - AI governance infrastructure
-- operational trust systems
+- operational assurance
 - regulated AI evidence systems
 - agentic AI governance
 - runtime authority assurance
@@ -112,77 +94,19 @@ This work may support research in:
 - healthcare AI assurance
 - manufacturing AI assurance
 - human oversight evidence
-- action admissibility evidence
+- action-admissibility evidence
 - continuous assurance systems
-
-## Potential academic fit
-
-This work may align with programs or supervisors in:
-
-- engineering systems
-- industrial engineering
-- biomedical engineering
-- regulatory science
-- health informatics
-- AI governance
-- cybersecurity governance
-- systems assurance
-- pharmaceutical manufacturing systems
-- human-centered AI
-- trustworthy AI
-
-## Funding relevance
-
-The project may be suitable for funding conversations involving:
-
-- AI safety and assurance
-- trustworthy AI
-- regulated AI adoption
-- digital health infrastructure
-- advanced manufacturing assurance
-- cyber-physical systems governance
-- pharmaceutical quality modernization
-- responsible AI implementation
-- evidence-based AI oversight
-
-## Non-confidential discussion points
-
-Safe initial discussion topics:
-
-- research problem
-- high-level assurance engineering concept
-- MVP proof-of-existence
-- GitHub release tags
-- general evidence package structure
-- high-level Azure deployment proof
-- non-confidential screenshots
-- potential PhD research direction
-- potential grant alignment
-
-## Do not disclose without protection
-
-Avoid sharing the following in early public or non-confidential conversations:
-
-- full invention claims
-- detailed architecture logic
-- scoring model roadmap
-- runtime authority algorithms
-- enterprise integration roadmap
-- regulatory market strategy
-- confidential collaborator discussions
-- unpublished grant strategy
-- detailed commercialization plan
 
 ## Suggested outreach message
 
 I am developing a research and implementation track around Assurance Engineering for AI-enabled regulated environments.
 
-My current MVP, Platform B v0.1, demonstrates an operational trust evidence layer for AI-enabled workflows. It has been deployed, API-tested, direct-storage verified, documented, tagged, and released as a non-confidential evidence package.
+My current Platform B MVP is a bounded implementation that records and evaluates selected assurance evidence for represented AI-enabled workflows. It has been implemented, locally tested, deployed to a development Azure environment, documented, tagged, and packaged for reproducible review.
 
-I am looking for academic supervision, research alignment, and funding pathways where this work can be developed into a PhD-level contribution in AI assurance, regulated AI systems, cyber-physical governance, or pharmaceutical/healthcare AI assurance.
+I am looking for academic supervision, independent technical challenge, external reproduction, and funding pathways where the work can be tested and developed into a PhD-level contribution in AI assurance, regulated AI systems, cyber-physical governance, or pharmaceutical/healthcare AI assurance.
 
 ## Guardrail
 
-Platform B v1 remains frozen.
+Platform B v1 architecture remains frozen.
 
-This outreach brief does not add lifecycle stages, modules, pillars, dashboards, or new foundational architecture.
+Controlling claim policy: `docs/governance/CLAIM_AND_REPRODUCTION_BOUNDARY.md`

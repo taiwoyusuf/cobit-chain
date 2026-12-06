@@ -1,4 +1,4 @@
-﻿# Platform B1 MVP2 Priority Scope Lock
+# Platform B1 MVP2 Priority Scope Lock
 
 Status: LOCKED MVP2 PRIORITY DIRECTION
 
@@ -12,13 +12,13 @@ Platform B1 / MVP2 first-tier tracks are:
 2. IRLT / Radiopharma Operations
 3. DSCSA Evidence Integrity & Exception Assurance
 
-These are not casual backlog ideas. They are the priority commercialization and demonstration tracks.
+These are priority demonstration and future-commercialization tracks. They are not production-validated offerings and must not be represented as such.
 
 ## Track 1 — Compound Pharmacy
 
-Compound Pharmacy is one of the first commercial target groups.
+Compound Pharmacy is an early target domain for bounded demonstration and future commercialization.
 
-The compounding-pharmacy module is already built and should be packaged, positioned, and connected to COBIT-Chain's evidence-integrity foundation.
+The compounding-pharmacy module is implemented as a research/demonstration capability and should be packaged, positioned, and connected to Platform B's evidence-integrity foundation without implying production suitability.
 
 Primary assurance focus:
 
@@ -33,9 +33,7 @@ Primary assurance focus:
 
 ## Track 2 — IRLT / Radiopharma Operations
 
-IRLT / radiopharma operations is a first-tier demonstration and commercialization track.
-
-It should not be treated as merely in scope. It is one of the early priority tracks.
+IRLT / radiopharma operations is a first-tier demonstration and future-commercialization track.
 
 Primary assurance focus:
 
@@ -50,7 +48,7 @@ Primary assurance focus:
 
 ## Track 3 — DSCSA Evidence Integrity & Exception Assurance
 
-DSCSA Evidence Integrity & Exception Assurance is a top-tier supply-chain and evidence-integrity extension.
+DSCSA Evidence Integrity & Exception Assurance is a priority supply-chain and evidence-integrity research extension.
 
 Primary assurance focus:
 
@@ -63,7 +61,7 @@ Primary assurance focus:
 - AI-governed exception triage
 - hashing and rehashing of supply-chain evidence
 
-## COBIT-Chain foundation
+## Platform B foundation
 
 Every MVP2 extension must preserve:
 
@@ -78,13 +76,17 @@ Every MVP2 extension must preserve:
 - human and Quality Unit accountability
 - RAMAT Vision / Thread D2 display
 
-## Current validated MVP2 chain
+## Current MVP2 chain status
 
 Feature:
 
 Workflow Dependency Assurance Lens
 
-Validated local chain:
+Status:
+
+`LOCALLY_TESTED`
+
+Tested local chain:
 
 `mock data -> schema -> evaluator -> registry -> Thread D2 display fixture -> orchestration smoke runner`
 
@@ -107,6 +109,8 @@ SECONDARY REVIEW REQUIRED
 Evidence state:
 
 AUDIT EVIDENCE NOT READY
+
+This local test status does not establish independent external reproduction, production validation, regulatory acceptance, or generalized effectiveness.
 
 ## Manufacturing and supply-chain extension candidates
 
@@ -136,7 +140,7 @@ Do not activate MVP3.
 
 Do not build full commercial integrations now.
 
-Use mock-data-first, simulator-first, local-validation-first implementation.
+Use mock-data-first, simulator-first, local-test-first implementation.
 
 Do not use real ServiceNow production data.
 
@@ -150,17 +154,17 @@ Every extension must preserve hashing, rehashing, evidence integrity, chain-of-c
 
 ## Doctrine
 
-COBIT-Chain does not replace source systems.
+Platform B does not replace source systems.
 
-COBIT-Chain does not release product.
+Platform B does not release product.
 
-COBIT-Chain does not approve GMP work.
+Platform B does not approve GMP work.
 
-COBIT-Chain does not replace Quality Unit review.
+Platform B does not replace Quality Unit review.
 
-COBIT-Chain does not become MES, LIMS, ERP, eQMS, VRS, EPCIS, or ServiceNow.
+Platform B does not become MES, LIMS, ERP, eQMS, VRS, EPCIS, or ServiceNow.
 
-COBIT-Chain verifies whether the evidence chain, workflow state, identity, authority, AI output, and dependency state can be trusted.
+Platform B evaluates whether defined evidence-chain, workflow-state, identity, authority, AI-output, and dependency conditions remain supportable under the represented current conditions.
 
 Platform B1 evaluates.
 
@@ -171,6 +175,18 @@ Official records remain in source systems.
 Humans remain accountable.
 
 Quality Unit remains authoritative.
+
+## Maturity boundary
+
+Unless a specific evidence package establishes otherwise:
+
+- external independent reproduction: `NOT_ESTABLISHED`
+- independent domain review: `NOT_ESTABLISHED`
+- controlled pilot evaluation: `NOT_ESTABLISHED`
+- production validation: `NOT_ESTABLISHED`
+- regulatory acceptance: `NOT_ESTABLISHED`
+
+Controlling claim policy: `../docs/governance/CLAIM_AND_REPRODUCTION_BOUNDARY.md`
 
 ## Next order of work
 
