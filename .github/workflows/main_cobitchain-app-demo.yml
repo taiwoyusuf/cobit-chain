@@ -71,6 +71,43 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_D884FA39892D4344B62F0349686E8CFC }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_EC26792611F64D18BB153A5D6855C23F }}
 
+      - name: Verify required production settings without printing values
+        shell: bash
+        run: |
+          set -euo pipefail
+          RG="Cobitchain-RG"
+          APP="cobitchain-app-demo"
+          names="$(az webapp config appsettings list --resource-group "$RG" --name "$APP" --query "[].name" -o tsv)"
+
+          grep -Fxq "FLASK_SECRET_KEY" <<<"$names" || { echo "STOP: FLASK_SECRET_KEY is missing."; exit 41; }
+
+          if ! grep -Fxq "COBITCHAIN_SITE_PASSWORD_HASH" <<<"$names" && ! grep -Fxq "COBITCHAIN_SITE_PASSWORD" <<<"$names"; then
+            echo "STOP: no site authentication secret/hash is configured."
+            exit 42
+          fi
+
+          if ! grep -Fxq "AZURE_STORAGE_ACCOUNT_URL" <<<"$names" && ! grep -Fxq "AZURE_STORAGE_CONNECTION_STRING" <<<"$names"; then
+            echo "STOP: no Azure Storage authentication setting is configured."
+            exit 43
+          fi
+
+          echo "PASS: required setting names are present; values were not printed."
+
+      - name: Enforce App Service transport and secure startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          RG="Cobitchain-RG"
+          APP="cobitchain-app-demo"
+          az webapp update --resource-group "$RG" --name "$APP" --https-only true --output none
+          az webapp config set \
+            --resource-group "$RG" \
+            --name "$APP" \
+            --ftps-state Disabled \
+            --min-tls-version 1.2 \
+            --startup-file "gunicorn --bind=0.0.0.0 --timeout 120 app_secure:app" \
+            --output none
+
       - name: 'Deploy to Azure Web App'
         uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3.0.8
         id: deploy-to-webapp
