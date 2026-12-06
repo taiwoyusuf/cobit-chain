@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["security", "dependencies"]
+
+  - package-ecosystem: "pip"
+    directory: "/infra/azure-mcp-gateway"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["security", "dependencies"]
+
+  - package-ecosystem: "pip"
+    directory: "/platform_b_mvp/functions"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["security", "dependencies"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["security", "dependencies"]

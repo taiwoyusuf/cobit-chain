@@ -16,7 +16,7 @@ jobs:
       MCP_URL: https://mcp.management.azure.com
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Verify discovery-only scope
         shell: bash
@@ -139,7 +139,7 @@ jobs:
           PY
 
       - name: Upload OAuth discovery evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: azure-mcp-gateway-r1-oauth-discovery
           path: evidence/
