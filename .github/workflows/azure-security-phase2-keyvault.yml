@@ -1,0 +1,241 @@
+name: Azure Security Phase 2 - Key Vault Secret Custody
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/azure-security-phase2-keyvault.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: azure-security-phase2-keyvault
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RG: Cobitchain-RG
+      APP: cobitchain-app-demo
+      APP_URL: https://cobitchain-app-demo.azurewebsites.net
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Login to Azure with repository OIDC
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
+        with:
+          client-id: \${{ secrets.AZUREAPPSERVICE_CLIENTID_A2FC8A5E8F61495A9CB4ACB0B58E28AD }}
+          tenant-id: \${{ secrets.AZUREAPPSERVICE_TENANTID_D884FA39892D4344B62F0349686E8CFC }}
+          subscription-id: \${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_EC26792611F64D18BB153A5D6855C23F }}
+
+      - name: Prepare Key Vault boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          SUB="$(az account show --query id -o tsv)"
+          LOCATION="$(az group show -n "$RG" --query location -o tsv)"
+          SUFFIX="$(printf '%s' "$SUB" | sha256sum | cut -c1-8)"
+          KV="kv-pb-$SUFFIX"
+          echo "KV_NAME=$KV" >> "$GITHUB_ENV"
+
+          if ! az keyvault show -g "$RG" -n "$KV" --output none 2>/dev/null; then
+            set +e
+            az keyvault create \
+              --resource-group "$RG" \
+              --name "$KV" \
+              --location "$LOCATION" \
+              --sku standard \
+              --enable-rbac-authorization false \
+              --enable-purge-protection true \
+              --retention-days 90 \
+              --output none
+            rc=$?
+            set -e
+            if [ "$rc" -ne 0 ]; then
+              echo "KV_READY=false" >> "$GITHUB_ENV"
+              echo "PHASE2_STATUS=HELD_INSUFFICIENT_AZURE_PERMISSION" >> "$GITHUB_ENV"
+              echo "HOLD: deployment identity cannot create/read the Key Vault boundary."
+              exit 0
+            fi
+          fi
+
+          PRINCIPAL="$(az webapp identity show -g "$RG" -n "$APP" --query principalId -o tsv)"
+          if [ -z "$PRINCIPAL" ]; then
+            echo "KV_READY=false" >> "$GITHUB_ENV"
+            echo "PHASE2_STATUS=HELD_NO_MANAGED_IDENTITY" >> "$GITHUB_ENV"
+            echo "HOLD: App Service system-assigned managed identity is unavailable."
+            exit 0
+          fi
+
+          az keyvault set-policy \
+            --name "$KV" \
+            --object-id "$PRINCIPAL" \
+            --secret-permissions get list \
+            --output none
+
+          echo "KV_READY=true" >> "$GITHUB_ENV"
+          echo "PHASE2_STATUS=KEY_VAULT_READY" >> "$GITHUB_ENV"
+          echo "PASS: Key Vault exists with purge protection and App Service read access."
+
+      - name: Import existing application secrets without printing them
+        if: env.KV_READY == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          read_setting () {
+            az webapp config appsettings list -g "$RG" -n "$APP" \
+              --query "[?name=='$1'].value | [0]" -o tsv
+          }
+
+          GRAPH="$(read_setting AZURE_CLIENT_SECRET)"
+          SNOW="$(read_setting SERVICENOW_PASSWORD)"
+          STORAGE="$(read_setting AZURE_STORAGE_CONNECTION_STRING)"
+
+          for value in "$GRAPH" "$SNOW" "$STORAGE"; do
+            if [ -n "$value" ]; then echo "::add-mask::$value"; fi
+          done
+
+          if [ -z "$GRAPH" ] || [ -z "$SNOW" ] || [ -z "$STORAGE" ]; then
+            echo "MIGRATION_READY=false" >> "$GITHUB_ENV"
+            echo "PHASE2_STATUS=HELD_REQUIRED_SECRET_MISSING" >> "$GITHUB_ENV"
+            echo "HOLD: one or more required current settings are absent."
+            exit 0
+          fi
+
+          if [[ "$GRAPH" == @Microsoft.KeyVault* ]] || [[ "$SNOW" == @Microsoft.KeyVault* ]] || [[ "$STORAGE" == @Microsoft.KeyVault* ]]; then
+            echo "MIGRATION_READY=false" >> "$GITHUB_ENV"
+            echo "PHASE2_STATUS=NO_CHANGE_ALREADY_REFERENCED_OR_MIXED_STATE" >> "$GITHUB_ENV"
+            echo "HOLD: at least one target is already a Key Vault reference; no automatic mixed-state rewrite."
+            exit 0
+          fi
+
+          az keyvault secret set --vault-name "$KV_NAME" --name "platformb-graph-client-secret" --value "$GRAPH" --output none
+          az keyvault secret set --vault-name "$KV_NAME" --name "platformb-servicenow-password" --value "$SNOW" --output none
+          az keyvault secret set --vault-name "$KV_NAME" --name "platformb-storage-connection-string" --value "$STORAGE" --output none
+
+          GRAPH_URI="$(az keyvault secret show --vault-name "$KV_NAME" --name platformb-graph-client-secret --query id -o tsv)"
+          SNOW_URI="$(az keyvault secret show --vault-name "$KV_NAME" --name platformb-servicenow-password --query id -o tsv)"
+          STORAGE_URI="$(az keyvault secret show --vault-name "$KV_NAME" --name platformb-storage-connection-string --query id -o tsv)"
+
+          {
+            echo "GRAPH_URI=$GRAPH_URI"
+            echo "SNOW_URI=$SNOW_URI"
+            echo "STORAGE_URI=$STORAGE_URI"
+          } >> "$GITHUB_ENV"
+
+          {
+            echo "GRAPH_RAW<<EOF_GRAPH"
+            echo "$GRAPH"
+            echo "EOF_GRAPH"
+            echo "SNOW_RAW<<EOF_SNOW"
+            echo "$SNOW"
+            echo "EOF_SNOW"
+            echo "STORAGE_RAW<<EOF_STORAGE"
+            echo "$STORAGE"
+            echo "EOF_STORAGE"
+          } >> "$GITHUB_ENV"
+
+          echo "MIGRATION_READY=true" >> "$GITHUB_ENV"
+          echo "PASS: target secret values copied to Key Vault; values were not printed."
+
+      - name: Replace App Service values with Key Vault references
+        if: env.MIGRATION_READY == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          az webapp config appsettings set -g "$RG" -n "$APP" --settings \
+            AZURE_CLIENT_SECRET="@Microsoft.KeyVault(SecretUri=$GRAPH_URI)" \
+            SERVICENOW_PASSWORD="@Microsoft.KeyVault(SecretUri=$SNOW_URI)" \
+            AZURE_STORAGE_CONNECTION_STRING="@Microsoft.KeyVault(SecretUri=$STORAGE_URI)" \
+            --output none
+          az webapp restart -g "$RG" -n "$APP" --output none
+          echo "PASS: App Service target settings now reference Key Vault."
+
+      - name: Verify Key Vault reference resolution and application health
+        if: env.MIGRATION_READY == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          RID="$(az webapp show -g "$RG" -n "$APP" --query id -o tsv)"
+          sleep 20
+
+          set +e
+          az rest --method POST \
+            --url "https://management.azure.com$RID/config/configreferences/appsettings/list?api-version=2022-03-01" \
+            --output json > kv-reference-status.json
+          ref_rc=$?
+          set -e
+
+          RESOLVED=false
+          if [ "$ref_rc" -eq 0 ]; then
+            RESOLVED="$(python - <<'PY'
+import json
+data=json.load(open("kv-reference-status.json", encoding="utf-8"))
+props=data.get("properties", {})
+targets={"AZURE_CLIENT_SECRET","SERVICENOW_PASSWORD","AZURE_STORAGE_CONNECTION_STRING"}
+states={name: (props.get(name) or {}).get("status") for name in targets}
+print(str(all(states.get(name) == "Resolved" for name in targets)).lower())
+PY
+)"
+          fi
+
+          code="$(curl -L -sS -o /dev/null -w "%{http_code}" \
+            --retry 6 --retry-delay 10 --retry-all-errors \
+            "$APP_URL/site-access" || true)"
+
+          if [ "$RESOLVED" != "true" ] || [ "$code" != "200" ]; then
+            echo "ROLLBACK: Key Vault references did not establish a healthy verified state."
+            az webapp config appsettings set -g "$RG" -n "$APP" --settings \
+              AZURE_CLIENT_SECRET="$GRAPH_RAW" \
+              SERVICENOW_PASSWORD="$SNOW_RAW" \
+              AZURE_STORAGE_CONNECTION_STRING="$STORAGE_RAW" \
+              --output none
+            az webapp restart -g "$RG" -n "$APP" --output none
+            echo "PHASE2_STATUS=ROLLED_BACK_REFERENCE_VERIFICATION_FAILED" >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          echo "PHASE2_STATUS=KEY_VAULT_REFERENCES_VERIFIED" >> "$GITHUB_ENV"
+          echo "PASS: target Key Vault references resolved and login surface remained healthy."
+
+      - name: Write sanitized Phase 2 evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p security-phase2
+          NAMES="$(az webapp config appsettings list -g "$RG" -n "$APP" --query "[].name" -o tsv 2>/dev/null || true)"
+          python - <<PY
+import json, os
+names=set("""$NAMES""".split())
+out={
+  "phase2_status": os.environ.get("PHASE2_STATUS","UNKNOWN"),
+  "key_vault_name": os.environ.get("KV_NAME"),
+  "graph_setting_present": "AZURE_CLIENT_SECRET" in names,
+  "servicenow_password_setting_present": "SERVICENOW_PASSWORD" in names,
+  "storage_connection_setting_present": "AZURE_STORAGE_CONNECTION_STRING" in names,
+  "secret_values_logged": False,
+  "boundary": "Secret custody only; managed-identity storage auth and Entra human authentication are separate phases."
+}
+open("security-phase2/RESULT.json","w",encoding="utf-8").write(json.dumps(out,indent=2)+"\\n")
+print(json.dumps(out,indent=2))
+PY
+
+      - name: Upload sanitized Phase 2 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: azure-security-phase2-keyvault
+          path: security-phase2/
+          retention-days: 30
+
+      - name: Azure logout
+        if: always()
+        run: az logout
