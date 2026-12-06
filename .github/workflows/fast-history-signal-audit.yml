@@ -1,0 +1,30 @@
+name: Fast History Signal Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fast-history-signal-audit.yml"
+      - "tools/security/fast_history_signal_audit.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Run redacted differential history audit
+        run: python tools/security/fast_history_signal_audit.py
+      - name: Upload report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fast-history-signal-audit
+          path: fast-history-signal-audit.json
+          retention-days: 14
