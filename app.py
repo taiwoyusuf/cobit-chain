@@ -271869,7 +271869,7 @@ def api_platform_enterprise_execution_assurance_demo():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
 
 
 # ============================================================
