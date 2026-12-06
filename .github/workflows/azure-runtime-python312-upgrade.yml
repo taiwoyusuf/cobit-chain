@@ -103,17 +103,7 @@ jobs:
           mkdir -p runtime-security
           LIVE="$(az webapp config show -g "$RG" -n "$APP" --query linuxFxVersion -o tsv 2>/dev/null || true)"
           export LIVE_RUNTIME="$LIVE"
-          python - <<'PY'
-import json, os
-out = {
-  "runtime_status": os.environ.get("RUNTIME_STATUS", "UNKNOWN"),
-  "live_linux_fx_version": os.environ.get("LIVE_RUNTIME", ""),
-  "target": "PYTHON|3.12"
-}
-with open("runtime-security/RESULT.json","w",encoding="utf-8") as f:
-    json.dump(out,f,indent=2)
-    f.write("\n")
-PY
+          python -c 'import json,os; out={"runtime_status":os.environ.get("RUNTIME_STATUS","UNKNOWN"),"live_linux_fx_version":os.environ.get("LIVE_RUNTIME",""),"target":"PYTHON|3.12"}; open("runtime-security/RESULT.json","w",encoding="utf-8").write(json.dumps(out,indent=2)+"\\n"); print(json.dumps(out,indent=2))'
 
       - name: Upload runtime evidence
         if: always()
