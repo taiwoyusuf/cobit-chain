@@ -102,6 +102,7 @@ jobs:
           set -euo pipefail
           mkdir -p runtime-security
           LIVE="$(az webapp config show -g "$RG" -n "$APP" --query linuxFxVersion -o tsv 2>/dev/null || true)"
+          export LIVE_RUNTIME="$LIVE"
           python - <<'PY'
 import json, os
 out = {
