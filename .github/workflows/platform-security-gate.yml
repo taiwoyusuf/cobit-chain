@@ -10,53 +10,131 @@ permissions:
   contents: read
 
 jobs:
-  python-security:
+  app-security:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Set up Python
+      - name: Set up production Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: "3.12"
+          python-version: "3.10"
 
-      - name: Install security tooling
+      - name: Install application and security tooling
         run: |
           python -m pip install --upgrade pip
           python -m pip install pip-audit bandit
           python -m pip install -r requirements.txt
-          python -m pip install -r infra/azure-mcp-gateway/requirements.txt
-          python -m pip install -r platform_b_mvp/functions/requirements.txt
 
-      - name: Compile security-critical Python
+      - name: Compile live application surfaces
         run: |
+          python -m compileall -q app.py
           python -m compileall -q app_secure.py
-          python -m compileall -q infra/azure-mcp-gateway/app
-          python -m compileall -q platform_b_mvp/functions
 
-      - name: Audit root dependencies
+      - name: Audit production application dependencies
         run: python -m pip_audit -r requirements.txt --progress-spinner off
 
-      - name: Audit gateway dependencies
-        run: python -m pip_audit -r infra/azure-mcp-gateway/requirements.txt --progress-spinner off
+      - name: High-severity application static analysis
+        run: bandit -q -lll app.py app_secure.py
 
-      - name: Audit Azure Functions dependencies
-        run: python -m pip_audit -r platform_b_mvp/functions/requirements.txt --progress-spinner off
-
-      - name: High-severity Python static analysis
+      - name: Record production-compatible dependency baseline
         run: |
-          bandit -q -lll -r app_secure.py infra/azure-mcp-gateway/app platform_b_mvp/functions
+          mkdir -p security-baseline
+          python -m pip freeze > security-baseline/app-python310-freeze.txt
 
       - name: High-signal committed-secret check
         shell: bash
         run: |
           set -euo pipefail
-          if git grep -nEI --             '(AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9_]{30,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|AccountKey=[A-Za-z0-9+/=]{20,}|sig=[A-Za-z0-9%_-]{40,})'             -- ':!.github/workflows/platform-security-gate.yml'; then
+          if git grep -nEI --             '(AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9_]{30,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|AccountKey=[A-Za-z0-9+/=]{20,}|sig=[A-Za-z0-9%_-]{40,})'             -- ':!.github/workflows/platform-security-gate.yml'                ':!tools/security/history_secret_scan.py'                ':!tools/security/fast_history_signal_audit.py'; then
             echo "STOP: high-signal secret material may be committed."
             exit 1
           fi
           echo "PASS: no high-signal committed-secret pattern found."
+
+      - name: Upload application dependency baseline
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: app-python310-dependency-baseline
+          path: security-baseline/app-python310-freeze.txt
+          retention-days: 14
+
+  gateway-security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up gateway Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gateway and security tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pip-audit bandit
+          python -m pip install -r infra/azure-mcp-gateway/requirements.txt
+
+      - name: Compile gateway
+        run: python -m compileall -q infra/azure-mcp-gateway/app
+
+      - name: Audit gateway dependencies
+        run: python -m pip_audit -r infra/azure-mcp-gateway/requirements.txt --progress-spinner off
+
+      - name: High-severity gateway static analysis
+        run: bandit -q -lll -r infra/azure-mcp-gateway/app
+
+      - name: Record gateway dependency baseline
+        run: |
+          mkdir -p security-baseline
+          python -m pip freeze > security-baseline/gateway-python312-freeze.txt
+
+      - name: Upload gateway dependency baseline
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gateway-python312-dependency-baseline
+          path: security-baseline/gateway-python312-freeze.txt
+          retention-days: 14
+
+  functions-security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Functions Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.10"
+
+      - name: Install Functions and security tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pip-audit bandit
+          python -m pip install -r platform_b_mvp/functions/requirements.txt
+
+      - name: Compile Functions
+        run: python -m compileall -q platform_b_mvp/functions
+
+      - name: Audit Functions dependencies
+        run: python -m pip_audit -r platform_b_mvp/functions/requirements.txt --progress-spinner off
+
+      - name: High-severity Functions static analysis
+        run: bandit -q -lll -r platform_b_mvp/functions
+
+      - name: Record Functions dependency baseline
+        run: |
+          mkdir -p security-baseline
+          python -m pip freeze > security-baseline/functions-python310-freeze.txt
+
+      - name: Upload Functions dependency baseline
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: functions-python310-dependency-baseline
+          path: security-baseline/functions-python310-freeze.txt
+          retention-days: 14
 
   codeql:
     runs-on: ubuntu-latest
