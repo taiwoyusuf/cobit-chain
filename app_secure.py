@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import os
 import secrets
+import threading
+import time
+from collections import defaultdict, deque
 from datetime import timedelta
 
 import app as app_module
@@ -126,21 +129,69 @@ def _password_ok(candidate: str) -> bool:
     return secrets.compare_digest(candidate, _SITE_PASSWORD_RAW)
 
 
+# Transitional in-memory brute-force protection until Entra/Easy Auth is enabled.
+# This is intentionally conservative and does not claim distributed rate limiting.
+_LOGIN_FAILURES = defaultdict(deque)
+_LOGIN_FAILURES_LOCK = threading.Lock()
+_LOGIN_WINDOW_SECONDS = 15 * 60
+_LOGIN_MAX_FAILURES = 5
+
+
+def _login_key() -> str:
+    return request.remote_addr or "unknown"
+
+
+def _prune_failures(key: str, now: float) -> deque:
+    failures = _LOGIN_FAILURES[key]
+    cutoff = now - _LOGIN_WINDOW_SECONDS
+    while failures and failures[0] < cutoff:
+        failures.popleft()
+    return failures
+
+
+def _login_blocked(key: str) -> bool:
+    now = time.monotonic()
+    with _LOGIN_FAILURES_LOCK:
+        return len(_prune_failures(key, now)) >= _LOGIN_MAX_FAILURES
+
+
+def _record_login_failure(key: str) -> None:
+    now = time.monotonic()
+    with _LOGIN_FAILURES_LOCK:
+        failures = _prune_failures(key, now)
+        failures.append(now)
+
+
+def _clear_login_failures(key: str) -> None:
+    with _LOGIN_FAILURES_LOCK:
+        _LOGIN_FAILURES.pop(key, None)
+
+
 def secure_site_access():
     error = None
     token = _csrf_token()
     if request.method == "POST":
+        key = _login_key()
+        if _login_blocked(key):
+            return render_template_string(
+                _ACCESS_TEMPLATE,
+                error="Too many failed attempts. Try again later.",
+                csrf_token=token,
+            ), 429
+
         supplied = request.form.get("csrf_token", "")
         expected = session.get("_login_csrf", "")
         if not expected or not secrets.compare_digest(supplied, expected):
             abort(400)
         if _password_ok(request.form.get("password", "")):
+            _clear_login_failures(key)
             session.clear()
             session.permanent = True
             # Keep the historical session key because app.py's before_request gate
             # uses it; the authentication implementation is replaced here.
             session["cobitchain_authenticated"] = True
             return redirect("/")
+        _record_login_failure(key)
         error = "Invalid password."
 
     return render_template_string(_ACCESS_TEMPLATE, error=error, csrf_token=token)
